@@ -1,7 +1,7 @@
 return {
 	package = {
 		name = "flipbook-cli",
-		version = "0.7.0",
+		version = "0.7.1",
 		dependencies = {
 			["svg-buttons"] = { sourceKind = "path", source = "../svg-buttons" },
 			["flipbook-batteries"] = {
