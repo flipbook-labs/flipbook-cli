@@ -10,7 +10,12 @@ type Image = png.Image
 
 local function toColor(hex: string): Color
 	local r, g, b = vector.parseHexColor(hex)
-	return { r = r, g = g, b = b, a = 1 }
+	return {
+		r = r,
+		g = g,
+		b = b,
+		a = 1,
+	}
 end
 
 -- Paints the button's layers in the same order as the SVG, onto a transparent

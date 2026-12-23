@@ -7,7 +7,8 @@ local process = require("@std/process")
 local function getRepositoryRoot(): path.Path
 	local result = process.run({ "git", "rev-parse", "--show-toplevel" })
 	if result.ok then
-		return path.parse((result.stdout:gsub("%s+$", "")))
+		local trimmed = result.stdout:gsub("%s+$", "")
+		return path.parse(trimmed)
 	end
 	return process.cwd()
 end

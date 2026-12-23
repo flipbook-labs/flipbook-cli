@@ -12,7 +12,7 @@ Complete every step below before you write any code, tests, changelog entries, o
    rokit install && lute run install
    ```
 
-   `rokit install` puts `lute`, `luau-lsp`, `stylua`, and `selene` on PATH. `lute run install` copies each dependency in [`pkg.luau`](pkg.luau) into a gitignored `.lpm/<key>@<rev>` folder, and code requires it through the `@lpm` alias, as in `@lpm/batteries@v1.0.1-nightly.20261115/cli`. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not bundled into the binary. Without this step the skills are not on disk.
+   `rokit install` puts `lute`, `luau-lsp`, and `stylua` on PATH. `lute run install` copies each dependency in [`pkg.luau`](pkg.luau) into a gitignored `.lpm/<key>@<rev>` folder, and code requires it through the `@lpm` alias, as in `@lpm/batteries@v1.0.1-nightly.20261219/cli`. The shared skills library is a dev dependency, so it lands in `.lpm/` for you to read but is not bundled into the binary. Without this step the skills are not on disk.
 
 2. Find the skills folder: it's `.lpm/agent-skills@<rev>`, with the `rev` pinned for `agent-skills` in [`pkg.luau`](pkg.luau). Run `ls -d .lpm/agent-skills@*` to print it, and use that path wherever `<skills>` appears below.
 
@@ -37,8 +37,8 @@ Skills are living documents. When your work here contradicts a skill (a renamed 
 
 ## Repo specifics
 
-- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, `stylua`, and `selene` on PATH.
-- `lute run --list` shows the available scripts: `install` (set up dependencies), `analyze` (stylua and luau-lsp checks), and `build` (compile the `flipbook-cli` binary into `build/`).
+- Toolchain is managed with [Rokit](https://github.com/rojo-rbx/rokit). Run `rokit install` once to get `lute`, `luau-lsp`, and `stylua` on PATH.
+- `lute run --list` shows the available scripts: `install` (set up dependencies), `analyze` (stylua, CodeQuality lint, and luau-lsp checks), and `build` (compile the `flipbook-cli` binary into `build/`).
 - Tests are `*.spec.luau` files alongside the code they cover. Run the suite with `lute test`.
 - The repository is a Lute package workspace. The root [`pkg.luau`](pkg.luau) lists each member under [`workspace/`](workspace), and each member declares its own dependencies in its own `pkg.luau`. The CLI is the `flipbook-cli` member: its entry point is [`workspace/flipbook-cli/cli.luau`](workspace/flipbook-cli/cli.luau), which dispatches into [`workspace/flipbook-cli/src/`](workspace/flipbook-cli/src). Commands are `deploy` and `comment`; see [`README.md`](README.md) for their flags and behavior.
 - Releases are handled by the [changewrite](https://github.com/flipbook-labs/changewrite) action. Unreleased entries live as partials in [`.changes/`](.changes) and are assembled into [`CHANGELOG.md`](CHANGELOG.md) at release time. Add a `.changes/` entry for any user-facing change.

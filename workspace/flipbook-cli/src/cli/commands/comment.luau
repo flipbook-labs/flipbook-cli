@@ -1,4 +1,4 @@
-local cli = require("@lpm/batteries@v1.0.1-nightly.20261115/cli")
+local cli = require("@lpm/batteries@v1.0.1-nightly.20261219/cli")
 local fs = require("@std/fs")
 local json = require("@std/json")
 local process = require("@std/process")
@@ -57,14 +57,16 @@ parser:add("help", "flag", {
 -- its log line about falling back to text links.
 local function usesButtons(template: string?): boolean
 	return template == nil
-		or string.find(template, "{{launchButton}}", 1, true) ~= nil
-		or string.find(template, "{{experienceButton}}", 1, true) ~= nil
+		or template:find("{{launchButton}}", 1, true) ~= nil
+		or template:find("{{experienceButton}}", 1, true) ~= nil
 end
 
--- Lists the files in the assets folder on the default branch. A 404 means the
--- folder isn't there yet, which `findBaseUrl` reports as missing buttons. Any
--- other failure, such as a token without contents access, is raised so the log
--- names it.
+--[[
+	Lists the files in the assets folder on the default branch. A 404 means the
+	folder isn't there yet, which `findBaseUrl` reports as missing buttons. Any
+	other failure, such as a token without contents access, is raised so the log
+	names it.
+]]
 local function listAssetsAsync(repo: string, assetsDir: string, ref: string, githubToken: string): { string }
 	local dir = buttonAssets.encodePath(buttonAssets.normalizeDir(assetsDir))
 	local ok, entries = pcall(function()
@@ -74,7 +76,7 @@ local function listAssetsAsync(repo: string, assetsDir: string, ref: string, git
 		)
 	end)
 	if not ok then
-		if string.find(tostring(entries), "(404)", 1, true) then
+		if tostring(entries):find("(404)", 1, true) then
 			return {}
 		end
 		error(entries, 0)
@@ -82,9 +84,12 @@ local function listAssetsAsync(repo: string, assetsDir: string, ref: string, git
 
 	local files: { string } = {}
 	if type(entries) == "table" then
-		for _, entry in entries :: { any } do
-			if type(entry.name) == "string" then
-				table.insert(files, entry.name)
+		for _, entry in entries :: { unknown } do
+			if type(entry) == "table" then
+				local name = (entry :: { name: unknown }).name
+				if type(name) == "string" then
+					table.insert(files, name)
+				end
 			end
 		end
 	end
@@ -95,15 +100,17 @@ end
 -- show them, it says why in the log and the comment falls back to text links.
 local function findButtonsBaseUrlAsync(repo: string, assetsDir: string, githubToken: string): string?
 	local ok, baseUrl, reason = pcall(function(): (string?, string?)
-		local info = githubRequest(`https://api.github.com/repos/{repo}`, { token = githubToken })
+		local info =
+			json.asObject(githubRequest(`https://api.github.com/repos/{repo}`, { token = githubToken }) :: json.Value)
+		local defaultBranch = if info and type(info.default_branch) == "string"
+			then info.default_branch
+			else error("Repository response is missing default_branch", 0)
 		local repository: buttonAssets.Repository = {
 			name = repo,
-			defaultBranch = info.default_branch :: string,
-			private = info.private == true,
+			defaultBranch = defaultBranch,
+			private = info ~= nil and info.private == true,
 		}
-		local files = if repository.private
-			then {}
-			else listAssetsAsync(repo, assetsDir, repository.defaultBranch, githubToken)
+		local files = if repository.private then {} else listAssetsAsync(repo, assetsDir, defaultBranch, githubToken)
 		return buttonAssets.findBaseUrl(repository, assetsDir, files)
 	end)
 
@@ -161,17 +168,25 @@ local function run()
 	local existingId: number? = nil
 	local page = 1
 	while not existingId do
-		local comments = githubRequest(
+		local rawComments = githubRequest(
 			`https://api.github.com/repos/{repo}/issues/{prNumber}/comments?per_page=100&page={page}`,
 			{ token = githubToken }
-		) :: { any }
-		if type(comments) ~= "table" then
+		)
+		if type(rawComments) ~= "table" then
 			break
 		end
-		for _, comment in comments do
-			if type(comment.body) == "string" and (comment.body :: string):find(PR_COMMENT_MARKER, 1, true) then
-				existingId = comment.id :: number
-				break
+		local comments = rawComments :: { unknown }
+		for _, item in comments do
+			if type(item) == "table" then
+				local comment = item :: { body: unknown, id: unknown }
+				if
+					type(comment.body) == "string"
+					and comment.body:find(PR_COMMENT_MARKER, 1, true)
+					and type(comment.id) == "number"
+				then
+					existingId = comment.id
+					break
+				end
 			end
 		end
 		if #comments < 100 then

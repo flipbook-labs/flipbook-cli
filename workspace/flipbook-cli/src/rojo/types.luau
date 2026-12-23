@@ -1,7 +1,7 @@
 export type RojoProjectContent = {
 	name: string,
 	emitLegacyScripts: boolean?,
-	tree: { [string]: any },
+	tree: { [string]: unknown },
 }
 
 return nil

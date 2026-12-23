@@ -6,10 +6,12 @@ type Path = vector.Path
 -- quarter circle.
 local KAPPA = 0.5522847498
 
--- A rectangle with rounded corners, drawn with cubic curves so SVG and the
--- rasterizer draw the same shape. Drawing one counterclockwise inside a
--- clockwise one cuts a hole under the nonzero fill rule, which is how the
--- border is made.
+--[[
+	A rectangle with rounded corners, drawn with cubic curves so SVG and the
+	rasterizer draw the same shape. Drawing one counterclockwise inside a
+	clockwise one cuts a hole under the nonzero fill rule, which is how the
+	border is made.
+]]
 local function roundedRectPath(
 	x: number,
 	y: number,
@@ -29,7 +31,15 @@ local function roundedRectPath(
 		return {
 			{ op = "M", x = right - r, y = top },
 			{ op = "L", x = left + r, y = top },
-			{ op = "C", x1 = left + r - handle, y1 = top, x2 = left, y2 = top + r - handle, x = left, y = top + r },
+			{
+				op = "C",
+				x1 = left + r - handle,
+				y1 = top,
+				x2 = left,
+				y2 = top + r - handle,
+				x = left,
+				y = top + r,
+			},
 			{ op = "L", x = left, y = bottom - r },
 			{
 				op = "C",
@@ -51,7 +61,15 @@ local function roundedRectPath(
 				y = bottom - r,
 			},
 			{ op = "L", x = right, y = top + r },
-			{ op = "C", x1 = right, y1 = top + r - handle, x2 = right - r + handle, y2 = top, x = right - r, y = top },
+			{
+				op = "C",
+				x1 = right,
+				y1 = top + r - handle,
+				x2 = right - r + handle,
+				y2 = top,
+				x = right - r,
+				y = top,
+			},
 			{ op = "Z" },
 		}
 	end
@@ -59,7 +77,15 @@ local function roundedRectPath(
 	return {
 		{ op = "M", x = left + r, y = top },
 		{ op = "L", x = right - r, y = top },
-		{ op = "C", x1 = right - r + handle, y1 = top, x2 = right, y2 = top + r - handle, x = right, y = top + r },
+		{
+			op = "C",
+			x1 = right - r + handle,
+			y1 = top,
+			x2 = right,
+			y2 = top + r - handle,
+			x = right,
+			y = top + r,
+		},
 		{ op = "L", x = right, y = bottom - r },
 		{
 			op = "C",
@@ -81,7 +107,15 @@ local function roundedRectPath(
 			y = bottom - r,
 		},
 		{ op = "L", x = left, y = top + r },
-		{ op = "C", x1 = left, y1 = top + r - handle, x2 = left + r - handle, y2 = top, x = left + r, y = top },
+		{
+			op = "C",
+			x1 = left,
+			y1 = top + r - handle,
+			x2 = left + r - handle,
+			y2 = top,
+			x = left + r,
+			y = top,
+		},
 		{ op = "Z" },
 	}
 end

@@ -26,25 +26,17 @@ test.suite("storybookPreviewComment", function(suite)
 			thumbnailUrl = "https://images.example/preview.png",
 		})
 
-		assert.eq(
-			body,
-			(
-				string.gsub(
-					[[<a href="https://www.roblox.com/games/101"><img src="https://images.example/preview.png" alt="Flipbook Storybook preview" align="right" width="30%"></a>
+		local expectedTemplate = [[<a href="https://www.roblox.com/games/101"><img src="https://images.example/preview.png" alt="Flipbook Storybook preview" align="right" width="30%"></a>
 
 <a href="https://www.roblox.com/games/start?placeId=101"><picture><source media="(prefers-color-scheme: dark)" srcset="BASE_URL/join-dark.svg"><source media="(prefers-color-scheme: light)" srcset="BASE_URL/join-light.svg"><img src="BASE_URL/join-light.png" alt="Open Storybook" height="32"></picture></a> <a href="https://www.roblox.com/games/101"><picture><source media="(prefers-color-scheme: dark)" srcset="BASE_URL/experience-dark.svg"><source media="(prefers-color-scheme: light)" srcset="BASE_URL/experience-light.svg"><img src="BASE_URL/experience-light.png" alt="View on Roblox" height="32"></picture></a>
 
-]]
-						.. MOBILE_PREVIEW
-						.. [[
+]] .. MOBILE_PREVIEW .. [[
 
 
-<sub>Published from 1b829ec in [run 42](https://github.com/owner/repo/actions/runs/9). Each push replaces this comment.</sub>]],
-					"BASE_URL",
-					BASE_URL
-				)
-			)
-		)
+<sub>Published from 1b829ec in [run 42](https://github.com/owner/repo/actions/runs/9). Each push replaces this comment.</sub>]]
+		local expected = expectedTemplate:gsub("BASE_URL", BASE_URL)
+
+		assert.eq(body, expected)
 	end)
 
 	suite:case("falls back to text links without buttons", function(assert)

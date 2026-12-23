@@ -10,11 +10,36 @@ type PathCommand = vector.PathCommand
 -- no glyphs for them.
 local ICON_POINTS: { [IconName]: { { number } } } = {
 	-- A triangle pointing right.
-	play = { { 2, 1, 11, 6, 2, 11 } },
+	play = {
+		{
+			2,
+			1,
+			11,
+			6,
+			2,
+			11,
+		},
+	},
 	-- An arrow pointing up and to the right: its head, then its shaft.
 	external = {
-		{ 4, 1, 11, 1, 11, 8 },
-		{ 1.16, 9.56, 7.96, 2.76, 9.24, 4.04, 2.44, 10.84 },
+		{
+			4,
+			1,
+			11,
+			1,
+			11,
+			8,
+		},
+		{
+			1.16,
+			9.56,
+			7.96,
+			2.76,
+			9.24,
+			4.04,
+			2.44,
+			10.84,
+		},
 	},
 }
 

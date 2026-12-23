@@ -30,7 +30,7 @@ jobs:
     permissions:
       statuses: write
     steps:
-      - uses: flipbook-labs/changewrite/publish-lock@v0.16.0
+      - uses: flipbook-labs/changewrite/publish-lock@v0.17.1
         with:
           locked: true
           url: ${{ env.RUN_URL }}
@@ -82,7 +82,7 @@ jobs:
           path: assets
           merge-multiple: true
 
-      - uses: flipbook-labs/changewrite@v0.16.0
+      - uses: flipbook-labs/changewrite@v0.17.1
         id: changewrite
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}

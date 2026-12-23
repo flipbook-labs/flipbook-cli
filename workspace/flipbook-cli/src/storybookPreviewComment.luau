@@ -68,7 +68,7 @@ local function renderMobilePreview(launchUrl: string, qrCodeUrl: string): string
 end
 
 local function renderFooter(publishedFrom: PublishedFrom): string
-	local sha = string.sub(publishedFrom.sha, 1, 7)
+	local sha = publishedFrom.sha:sub(1, 7)
 	local run = if publishedFrom.runNumber and publishedFrom.runUrl
 		then ` in [run {publishedFrom.runNumber}]({publishedFrom.runUrl})`
 		else ""
@@ -90,12 +90,11 @@ local function storybookPreviewComment(options: Options): string
 	local experienceUrl = `https://www.roblox.com/games/{options.placeId}`
 	local launchUrl = storybookPreviewUrl(options.placeId, options.launchData)
 	local qrCodeUrl = storybookQrCodeUrl(options.placeId, options.launchData)
-	local buttonsBaseUrl = options.buttonsBaseUrl
-	local launchButton = if buttonsBaseUrl
-		then renderButton(buttonsBaseUrl, "join", launchUrl)
+	local launchButton = if options.buttonsBaseUrl
+		then renderButton(options.buttonsBaseUrl, "join", launchUrl)
 		else renderLink("join", launchUrl)
-	local experienceButton = if buttonsBaseUrl
-		then renderButton(buttonsBaseUrl, "experience", experienceUrl)
+	local experienceButton = if options.buttonsBaseUrl
+		then renderButton(options.buttonsBaseUrl, "experience", experienceUrl)
 		else renderLink("experience", experienceUrl)
 
 	if options.template then
@@ -126,7 +125,7 @@ local function storybookPreviewComment(options: Options): string
 	-- its own action.
 	table.insert(
 		sections,
-		if buttonsBaseUrl then `{launchButton} {experienceButton}` else `- {launchButton}\n- {experienceButton}`
+		if options.buttonsBaseUrl then `{launchButton} {experienceButton}` else `- {launchButton}\n- {experienceButton}`
 	)
 
 	table.insert(sections, renderMobilePreview(launchUrl, qrCodeUrl))

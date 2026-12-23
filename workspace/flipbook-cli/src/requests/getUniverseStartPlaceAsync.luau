@@ -13,19 +13,17 @@ local function getUniverseStartPlaceAsync(universeId: number, apiKey: string): n
 		error(`failed to fetch start place for universe {universeId} ({res.status}): {res.body}`)
 	end
 
-	local json: any = json.deserialize(res.body)
+	local body = json.asObject(json.deserialize(res.body))
 
 	-- We choose the first place in the list and assume that's the start place.
 	-- We really just need a placeId to use as the base for Luau Execution.
 	-- This placeId won't get directly written to, just used as the task host.
-	if type(json) == "table" and type(json.data) == "table" then
-		local data = json.data :: json.Array
-		if #data > 0 then
-			local first = data[1] :: json.Object
-			local id = first.id
-			if type(id) == "number" then
-				return id
-			end
+	local data = if body then json.asArray(body.data) else nil
+	if data and #data > 0 then
+		local first = json.asObject(data[1])
+		local id = if first then first.id else nil
+		if type(id) == "number" then
+			return id
 		end
 	end
 

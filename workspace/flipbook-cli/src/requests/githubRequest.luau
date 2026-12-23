@@ -3,6 +3,13 @@ local net = require("@std/net")
 
 export type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE"
 
+local HttpMethod = table.freeze({
+	GET = "GET" :: "GET",
+	POST = "POST" :: "POST",
+	PATCH = "PATCH" :: "PATCH",
+	DELETE = "DELETE" :: "DELETE",
+})
+
 export type GithubRequestOptions = {
 	token: string,
 	method: HttpMethod?,
@@ -10,7 +17,7 @@ export type GithubRequestOptions = {
 	body: string?,
 }
 
-local function githubRequest(url: string, options: GithubRequestOptions): any
+local function githubRequest(url: string, options: GithubRequestOptions): unknown
 	local headers: { [string]: string } = {
 		Authorization = `Bearer {options.token}`,
 		Accept = "application/vnd.github+json",
@@ -26,7 +33,7 @@ local function githubRequest(url: string, options: GithubRequestOptions): any
 		end
 	end
 
-	local method: HttpMethod = options.method or "GET"
+	local method: HttpMethod = options.method or HttpMethod.GET
 	local res = net.request(url, { method = method, headers = headers, body = options.body })
 
 	if not res.ok then
