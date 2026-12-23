@@ -6,12 +6,14 @@ local Places = require("@lpm/open-cloud-places@v0.2.0")
 local createOpenCloudClient = require("@root/requests/createOpenCloudClient")
 
 local function publishPlaceAsync(universeId: number, placeId: number, rbxlPath: path.Pathlike, apiKey: string)
-	local ok, err = pcall(Places.createPlaceVersionApiKey, createOpenCloudClient(apiKey), {
-		universeId = universeId,
-		placeId = placeId,
-		versionType = "Published",
-		body = fs.readFileToString(rbxlPath),
-	})
+	local ok, err = pcall(function()
+		Places.createPlaceVersionApiKey(createOpenCloudClient(apiKey), {
+			universeId = universeId,
+			placeId = placeId,
+			versionType = "Published",
+			body = fs.readFileToString(rbxlPath),
+		})
+	end)
 
 	if ok then
 		return

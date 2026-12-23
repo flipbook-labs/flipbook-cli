@@ -12,12 +12,13 @@ export type Env = { [string]: string }
 -- if someone pushes again while it runs.
 local function getEventHeadSha(eventJson: string): string?
 	local ok, parsed = pcall(json.deserialize, eventJson)
-	if not ok or type(parsed) ~= "table" then
+	if not ok then
 		return nil
 	end
-	local pullRequest = (parsed :: any).pull_request
-	local head: any = if type(pullRequest) == "table" then pullRequest.head else nil
-	local sha = if type(head) == "table" then head.sha else nil
+	local root = json.asObject(parsed)
+	local pullRequest = if root then json.asObject(root.pull_request) else nil
+	local head = if pullRequest then json.asObject(pullRequest.head) else nil
+	local sha = if head then head.sha else nil
 	return if type(sha) == "string" then sha else nil
 end
 
@@ -25,8 +26,7 @@ end
 -- Actions provides. Outside a pull request event it falls back to GITHUB_SHA,
 -- and outside Actions there is no footer.
 local function getPublishedFrom(repo: string, env: Env, readFile: (path: string) -> string?): PublishedFrom?
-	local eventPath: string? = env.GITHUB_EVENT_PATH
-	local eventJson = if eventPath then readFile(eventPath) else nil
+	local eventJson = if type(env.GITHUB_EVENT_PATH) == "string" then readFile(env.GITHUB_EVENT_PATH) else nil
 	local sha = (if eventJson then getEventHeadSha(eventJson) else nil) or env.GITHUB_SHA
 	if not sha then
 		return nil

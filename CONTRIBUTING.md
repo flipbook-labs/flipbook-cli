@@ -16,7 +16,7 @@ The repository is a Lute package workspace. The root [`pkg.luau`](pkg.luau) list
 ## Checks
 
 ```sh
-lute run analyze   # run the stylua and luau-lsp checks
+lute run analyze   # run the stylua, CodeQuality lint, and luau-lsp checks
 lute run build     # compile the flipbook-cli binary into build/
 lute test          # run the *.spec.luau test suite
 ```

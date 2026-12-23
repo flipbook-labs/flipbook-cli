@@ -4,7 +4,7 @@ local json = require("@std/json")
 local bufferToHex = require("@root/bufferToHex")
 
 type FormField = {
-	value: any,
+	value: json.Value,
 	contentType: string,
 	filename: string?,
 }
@@ -13,7 +13,9 @@ local function createFormDataBody(boundary: string, data: { [string]: FormField 
 	local body = {}
 
 	for key, field in data do
-		local value = if field.contentType == "application/json" then json.serialize(field.value) else field.value
+		local value = if field.contentType == "application/json"
+			then json.serialize(field.value)
+			else tostring(field.value)
 
 		local lines = {
 			`--{boundary}`,

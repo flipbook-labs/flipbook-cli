@@ -32,12 +32,16 @@ local function fetch(url: string, options: FetchOptions)
 		if parseOk then
 			local body = json.asObject(bodyAsJson)
 			if body then
-				if body.errors then
-					for _, err in body.errors do
-						table.insert(problems, err.message :: string)
+				local errors = json.asArray(body.errors)
+				if errors then
+					for _, item in errors do
+						local err = json.asObject(item)
+						if err and type(err.message) == "string" then
+							table.insert(problems, err.message)
+						end
 					end
-				elseif body.message then
-					table.insert(problems, body.message :: string)
+				elseif type(body.message) == "string" then
+					table.insert(problems, body.message)
 				end
 			end
 		end

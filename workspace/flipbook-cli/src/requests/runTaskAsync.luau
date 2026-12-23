@@ -12,10 +12,12 @@ local waitForTaskCompletion = require("@root/requests/binary-input/waitForTaskCo
 
 type LuauExecutionContext = types.LuauExecutionContext
 
--- Run a Luau script in the place via the Open Cloud Luau Execution API. Globals
--- are injected as `_G` entries at the top of the script (matching how the script
--- bodies in src/tasks read them). The last JSON object a script prints is parsed
--- and returned, so tasks can hand structured results back to the CLI.
+--[[
+	Run a Luau script in the place via the Open Cloud Luau Execution API. Globals
+	are injected as `_G` entries at the top of the script (matching how the script
+	bodies in src/tasks read them). The last JSON object a script prints is parsed
+	and returned, so tasks can hand structured results back to the CLI.
+]]
 local function runTaskAsync(
 	script: string,
 	globals: { [string]: string | number | boolean },
@@ -71,7 +73,7 @@ local function runTaskAsync(
 		error(`Luau execution task {completedTask.state}`, 0)
 	end
 
-	local lastLine
+	local lastLine: string? = nil
 	for _, message in logs do
 		if message:match("%S") then
 			lastLine = message

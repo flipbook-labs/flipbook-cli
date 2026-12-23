@@ -12,7 +12,7 @@ export type Repository = {
 
 local function encodePath(value: string): string
 	local segments: { string } = {}
-	for segment in string.gmatch(value, "[^/]+") do
+	for segment in value:gmatch("[^/]+") do
 		table.insert(segments, percentEncode(segment))
 	end
 	return table.concat(segments, "/")
@@ -20,9 +20,9 @@ end
 
 -- Trims `./` and slashes so `assetsDir` joins cleanly into a URL.
 local function normalizeDir(assetsDir: string): string
-	local normalized = string.gsub(assetsDir, "^%./", "")
-	normalized = string.gsub(normalized, "^/+", "")
-	normalized = string.gsub(normalized, "/+$", "")
+	local normalized = assetsDir:gsub("^%./", "")
+	normalized = normalized:gsub("^/+", "")
+	normalized = normalized:gsub("/+$", "")
 	return normalized
 end
 
@@ -37,11 +37,13 @@ local function getExpectedFiles(): { string }
 	return files
 end
 
--- Decides whether the comment can show the button images, given the files
--- found in `assetsDir` on the default branch. GitHub fetches comment images
--- anonymously, so they only load from public repositories. Returns the folder's
--- raw.githubusercontent.com URL, or nil and the reason the comment falls back
--- to text links.
+--[[
+	Decides whether the comment can show the button images, given the files
+	found in `assetsDir` on the default branch. GitHub fetches comment images
+	anonymously, so they only load from public repositories. Returns the folder's
+	raw.githubusercontent.com URL, or nil and the reason the comment falls back
+	to text links.
+]]
 local function findBaseUrl(repository: Repository, assetsDir: string, availableFiles: { string }): (string?, string?)
 	local dir = normalizeDir(assetsDir)
 
