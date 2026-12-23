@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## v0.7.1
+
+Internal 1
+
+### Internal
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook-cli/main/.changes/assets/kind-tooling-dark.svg" /><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/flipbook-labs/flipbook-cli/main/.changes/assets/kind-tooling-light.svg" /><img src="https://raw.githubusercontent.com/flipbook-labs/flipbook-cli/main/.changes/assets/kind-tooling-light.png" alt="Tooling" height="18" align="texttop" /></picture> Upgrade Luau toolchain, CI action pins, and workspace packages, and replace Selene with CodeQuality linting. ([#82](https://github.com/flipbook-labs/flipbook-cli/pull/82))
+
 ## v0.7.0
 
 Features 5 · Changes 4 · Fixes 1 · Dependencies 4 · Internal 7
